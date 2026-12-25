@@ -31,6 +31,13 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 .shake{animation:shake .12s infinite}
 #arena.many{display:grid;grid-template-columns:1fr 1fr 1fr}
 #arena.many button{width:100%;font-size:1rem;left:0!important;top:0!important}
+#quiz,#popup{background:#000d;color:#fff;flex-direction:column}
+#quiz div{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#bugs span,#lol span{position:absolute;animation:wander 3s linear infinite alternate}
+#bugs span{font-size:2.6rem}
+#lol{pointer-events:none;color:var(--hot)}
+@keyframes wander{50%{translate:60px 40px;rotate:90deg}100%{translate:-60px -30px;rotate:-60deg}}
+#dark{pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,20%),transparent 45px,#000 75px)}
 </style>
 </head>
 <body>
@@ -60,18 +67,26 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 <div id="ink" class="cover"></div>
 <div id="snow" class="cover"></div>
 <div id="win" class="cover"></div>
+<div id="quiz" class="cover"><p></p><div></div></div>
+<div id="popup" class="cover"><p>🎉 축하합니다!<br>아무것도 당첨되지 않았어요</p><button id="close">닫기</button></div>
+<div id="bugs" class="cover"></div>
+<div id="dark" class="cover"></div>
+<div id="lol" class="cover"></div>
 <div id="scare" class="cover"></div>
 <div id="fake" class="cover">💥 강화 실패! 검이 깨졌어요</div>
 <script>
 const RATE=[100,95,90,85,80,75,70,65,55,50];
-const ITEMS={curse:"저주 (확률 -50%)",run:"도망가는 버튼",ink:"먹물",fake:"가짜 실패",shake:"지진",flip:"화면 뒤집기",freeze:"버튼 얼리기",down:"검 -2강",snow:"눈보라",win:"가짜 승리",boost:"확률 뻥튀기",clone:"분신술",scare:"점프스케어"};
+const ITEMS={curse:"저주 (확률 -50%)",run:"도망가는 버튼",ink:"먹물",fake:"가짜 실패",shake:"지진",flip:"화면 뒤집기",freeze:"버튼 얼리기",down:"검 -2강",snow:"눈보라",win:"가짜 승리",boost:"확률 뻥튀기",clone:"분신술",scare:"점프스케어",mash:"연타 지옥",tiny:"콩알 버튼",slow:"거북이 모드",quiz:"수학 문제",popup:"도망가는 팝업",bugs:"벌레 습격",dark:"정전",blur:"안개",lol:"ㅋㅋ 폭격",zero:"가짜 초기화",all:"💣 총공격"};
 const $=s=>document.querySelector(s);
 const hash=new URLSearchParams(location.hash.slice(1));
 let db=hash.get("db")||"",room=hash.get("room")||"",me="a",lv=0,foeLv=0,curse=false,dodge=0,over=false,busy=false;
-let frozen=false,boost=false,audio;
+let frozen=false,boost=false,audio,mash=0,slow=false,zero=false;
 const timers={};
 const later=(k,f,ms)=>{clearTimeout(timers[k]);timers[k]=setTimeout(f,ms)};
 if(db&&room){$("#db").hidden=$("#make").hidden=true;$("#join").hidden=false}
+
+const light=e=>{$("#dark").style.setProperty("--x",e.clientX+"px");$("#dark").style.setProperty("--y",e.clientY+"px")};
+addEventListener("pointerdown",light);addEventListener("pointermove",light);
 
 async function api(path,method="GET",body){
   const res=await fetch(`${db}/rooms/${room}${path}.json`,{method,body:body===undefined?undefined:JSON.stringify(body)});
@@ -98,14 +113,14 @@ const other=()=>me==="a"?"b":"a";
 
 const LOOK=["#8d949e","#a9b4c2","#c9d6e3","#7fd6a2","#55c4f0","#5b8cff","#9b6bff","#e45ad0","#ff5a5a","#ff9a2e","#ffd21f"];
 function drawSword(){
-  const c=LOOK[lv];
+  const c=LOOK[zero?0:lv];
   for(const id of ["blade","gem"])$("#"+id).setAttribute("fill",c);
   $("#guard").setAttribute("fill",lv>=7?"#e8b923":"#59606e");
   $("#sword").style.filter=lv>=3?`drop-shadow(0 0 ${lv*2}px ${c})`:"none";
   $("#stars").innerHTML=[[10,40],[94,60],[14,110],[92,120],[24,18]].slice(0,Math.max(0,lv-5)).map(([x,y])=>`<text x="${x}" y="${y}">✦</text>`).join("");
 }
 function render(){
-  $("#lv").textContent="+"+lv;drawSword();
+  $("#lv").textContent="+"+(zero?0:lv);drawSword();
   $("#rate").textContent=lv<10?`성공 확률 ${boost?Math.min(99,RATE[lv]+40):RATE[lv]}%${lv>=4?", 실패하면 -1강":""}`:"";
   $("#go").disabled=over||busy||frozen;
   $("#items").replaceChildren(...(me==="a"?Object.keys(ITEMS):[]).map(k=>{
@@ -123,7 +138,42 @@ function cover(k,text,ms){
   later(k,()=>el.style.display="none",ms);
 }
 const unclone=()=>{document.querySelectorAll(".clone").forEach(e=>e.remove());$("#arena").classList.remove("many")};
+const rand=n=>Math.floor(Math.random()*n);
+const spawn=(box,n,text)=>$(box).replaceChildren(...Array.from({length:n},()=>{
+  const e=document.createElement("span");e.textContent=text;
+  e.style.left=rand(85)+"%";e.style.top=rand(90)+"%";e.style.animationDelay=-Math.random()*3+"s";return e;
+}));
+function ask(){
+  const a=12+rand(80),b=12+rand(80),sum=a+b;
+  $("#quiz p").textContent=`${a} + ${b} = ?`;
+  $("#quiz div").replaceChildren(...[sum,sum+10,sum-1,sum+2].sort(()=>Math.random()-.5).map(v=>{
+    const x=document.createElement("button");x.textContent=v;
+    x.onclick=()=>v===sum?$("#quiz").style.display="none":ask();return x;
+  }));
+}
 function hit(k){
+  if(k==="all"){
+    Object.keys(ITEMS).filter(x=>x!=="all").sort(()=>Math.random()-.5).slice(0,4).forEach(hit);
+    return;
+  }
+  if(k==="mash")mash=20;
+  if(k==="tiny"){$("#go").style.scale=".18";later(k,()=>$("#go").style.scale="",10000)}
+  if(k==="slow")slow=true;
+  if(k==="quiz"){ask();cover("quiz","",20000)}
+  if(k==="popup"){
+    let n=8;const x=$("#close");x.style.translate="";
+    x.onclick=()=>{if(n-->0)x.style.translate=`${rand(200)-100}px ${rand(240)-120}px`;else $("#popup").style.display="none"};
+    cover("popup","",20000);
+  }
+  if(k==="bugs"){
+    spawn("#bugs",25,"🪳");
+    $("#bugs").querySelectorAll("span").forEach(e=>e.onpointerdown=()=>e.remove());
+    cover("bugs","",15000);
+  }
+  if(k==="dark")cover("dark","",10000);
+  if(k==="blur"){$("main").style.filter="blur(5px)";later(k,()=>$("main").style.filter="",8000)}
+  if(k==="lol"){spawn("#lol",45,"ㅋㅋㅋ");cover("lol","",8000)}
+  if(k==="zero"){zero=true;render();$("#msg").textContent="💥 검이 초기화됐어요";later(k,()=>{zero=false;render();$("#msg").textContent="…은 가짜였어요 🤭"},6000)}
   if(k==="boost"){boost=true;render()}
   if(k==="win"){cover("win","🏆 승리!",2500);later("joke",()=>cover("win","…은 뻥이야 🤭",1500),2500)}
   if(k==="snow"){
@@ -169,7 +219,8 @@ function hit(k){
 $("#go").onclick=()=>{
   const b=$("#go");
   if(dodge>0){dodge--;b.style.left=(Math.random()*160-80)+"px";b.style.top=(Math.random()*70)+"px";return}
-  b.style.left=b.style.top="0";unclone();busy=true;render();$("#msg").textContent="두근두근…";
+  b.style.left=b.style.top="0";if(mash>1){mash--;$("#msg").textContent=`더 눌러요! ${mash}번 남음`;return}
+  mash=0;unclone();busy=true;render();$("#msg").textContent="두근두근…";
   setTimeout(async()=>{
     busy=false;
     if(over)return render();
@@ -179,7 +230,8 @@ $("#go").onclick=()=>{
     else $("#msg").textContent="실패";
     render();
     try{await api("/"+me+"/lv","PUT",lv);if(lv===10)await api("/winner","PUT",me)}catch(e){fail()}
-  },600);
+  },slow?8000:600);
+  slow=false;
 };
 async function poll(){
   try{
