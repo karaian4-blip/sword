@@ -38,6 +38,11 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 #lol{pointer-events:none;color:var(--hot)}
 @keyframes wander{50%{translate:60px 40px;rotate:90deg}100%{translate:-60px -30px;rotate:-60deg}}
 #dark{pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,20%),transparent 45px,#000 75px)}
+#scare svg{max-width:100vw;max-height:100vh}
+#goat{background:#000a;overflow:hidden;pointer-events:none}
+#runner{display:grid;grid-template-columns:auto auto;justify-items:center;align-items:center;font-size:30vw;line-height:1.1;animation:charge 3s ease-in forwards}
+#runner b{grid-column:1/3;font-size:3rem;color:#fff}
+@keyframes charge{0%{translate:110vw 0}45%{translate:0 0}52%{translate:-12vw 0;rotate:-8deg}60%,100%{translate:0 0}}
 </style>
 </head>
 <body>
@@ -52,10 +57,7 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 <section id="game" hidden>
 <p id="foe">친구를 기다리는 중…</p>
 <button id="invite">초대 링크 복사</button>
-<svg id="sword" viewBox="0 0 120 220" role="img" aria-label="내 검">
-<polygon id="blade" points="60,6 78,34 72,150 48,150 42,34"/><line id="ridge" x1="60" y1="22" x2="60" y2="146" stroke="#fff" stroke-width="3" opacity=".6"/>
-<path id="guard" d="M22 148 Q60 168 98 148 L98 162 Q60 182 22 162Z"/><rect x="52" y="170" width="16" height="34" fill="#6b4a32"/><circle id="gem" cx="60" cy="208" r="10"/>
-<g id="stars" fill="#ffd84a" font-size="20"></g></svg>
+<svg id="sword" viewBox="0 0 120 220" role="img" aria-label="내 검"></svg>
 <div id="lv">+0</div>
 <p id="rate"></p>
 <div id="arena"><button id="go">강화하기</button></div>
@@ -72,11 +74,19 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 <div id="bugs" class="cover"></div>
 <div id="dark" class="cover"></div>
 <div id="lol" class="cover"></div>
-<div id="scare" class="cover"></div>
+<div id="scare" class="cover"><svg viewBox="0 0 200 240" width="100%" height="100%">
+<path d="M100 8C45 8 22 55 26 112c3 50 36 120 74 120s71-70 74-120C178 55 155 8 100 8z" fill="#cfd4c8"/>
+<path d="M45 92c8-26 42-22 46 2 2 24-34 34-46-2zM155 92c-8-26-42-22-46 2-2 24 34 34 46-2z" fill="#000"/>
+<circle cx="70" cy="96" r="4" fill="#ff1a1a"/><circle cx="130" cy="96" r="4" fill="#ff1a1a"/>
+<path d="M62 150q38-26 76 0 4 62-38 68-42-6-38-68z" fill="#140000"/>
+<path d="M66 148l8 20 7-22 8 24 8-25 8 24 8-23 8 21 8-18M72 200l7-18 9 26 11-25 10 25 9-26 8 17" fill="none" stroke="#e8e2c8" stroke-width="3"/>
+<path d="M70 110q-6 40 2 70M132 108q8 44-4 76M100 10l-8 34 12 16-6 22" fill="none" stroke="#5a0b0b" stroke-width="3"/>
+</svg></div>
+<div id="goat" class="cover"><div id="runner"><b>goat</b><span>🗡️</span><span>🐐</span></div></div>
 <div id="fake" class="cover">💥 강화 실패! 검이 깨졌어요</div>
 <script>
 const RATE=[100,95,90,85,80,75,70,65,55,50];
-const ITEMS={curse:"저주 (확률 -50%)",run:"도망가는 버튼",ink:"먹물",fake:"가짜 실패",shake:"지진",flip:"화면 뒤집기",freeze:"버튼 얼리기",down:"검 -2강",snow:"눈보라",win:"가짜 승리",boost:"확률 뻥튀기",clone:"분신술",scare:"점프스케어",mash:"연타 지옥",tiny:"콩알 버튼",slow:"거북이 모드",quiz:"수학 문제",popup:"도망가는 팝업",bugs:"벌레 습격",dark:"정전",blur:"안개",lol:"ㅋㅋ 폭격",zero:"가짜 초기화",all:"💣 총공격"};
+const ITEMS={curse:"저주 (확률 -50%)",run:"도망가는 버튼",ink:"먹물",fake:"가짜 실패",shake:"지진",flip:"화면 뒤집기",freeze:"버튼 얼리기",down:"검 -2강",snow:"눈보라",win:"가짜 승리",boost:"확률 뻥튀기",clone:"분신술",scare:"점프스케어",mash:"연타 지옥",tiny:"콩알 버튼",slow:"거북이 모드",quiz:"수학 문제",popup:"도망가는 팝업",bugs:"벌레 습격",dark:"정전",blur:"안개",lol:"ㅋㅋ 폭격",zero:"가짜 초기화",goat:"🐐 염소 (-3강)",all:"💣 총공격"};
 const $=s=>document.querySelector(s);
 const hash=new URLSearchParams(location.hash.slice(1));
 let db=hash.get("db")||"",room=hash.get("room")||"",me="a",lv=0,foeLv=0,curse=false,dodge=0,over=false,busy=false;
@@ -111,13 +121,27 @@ $("#invite").onclick=async()=>{
 };
 const other=()=>me==="a"?"b":"a";
 
-const LOOK=["#8d949e","#a9b4c2","#c9d6e3","#7fd6a2","#55c4f0","#5b8cff","#9b6bff","#e45ad0","#ff5a5a","#ff9a2e","#ffd21f"];
+const P=(d,f,x="")=>`<path d="${d}" fill="${f}" ${x}/>`;
+const hilt=(g,h="#6b4a32",gem="")=>P("M55 160h10v40h-10z",h)+g+(gem?`<circle cx="60" cy="207" r="9" fill="${gem}"/>`:`<circle cx="60" cy="204" r="7" fill="${h}"/>`);
+const bar=c=>P("M34 152h52v10H34z",c);
+const SWORDS=[
+ P("M54 40l10-6 5 130-5 40h-10l-3-60z","#8a5a2b")+P("M54 90l-16-18 6-3 12 13z","#8a5a2b"),
+ P("M60 90l14 22-4 46H50l-4-30 8-6-7-8z","#8d8f94")+P("M58 105l8 20-6 8 4 14","none",'stroke="#a0522d" stroke-width="4"')+hilt(bar("#5d5148")),
+ P("M60 74l13 24v60H47V98z","#c4ccd6")+hilt(bar("#7a828f")),
+ P("M60 14l12 22v122H48V36z","#d5dee8")+P("M58 36h4v112h-4z","#8fa0b3")+hilt(P("M26 150q34 16 68 0v12q-34 16-68 0z","#59606e")),
+ P("M50 158Q46 70 100 12Q94 90 72 158z","#9fe3bd")+hilt(P("M30 152q30-10 60 6l-4 10q-28-14-56-4z","#2f7d55"),"#2f4a3a","#7fd6a2"),
+ P("M52 158Q48 80 70 6l10 8Q66 90 68 158z","#e8f6ff")+P("M56 150Q54 80 71 16","none",'stroke="#55c4f0" stroke-width="3"')+hilt('<ellipse cx="60" cy="158" rx="26" ry="8" fill="#1f4e79"/>',"#1c2b44"),
+ P("M60 4l30 40-8 116H38L30 44z","#5b8cff")+P("M60 22l10 30-10 100-10-100z","#cfe0ff")+hilt(P("M10 146l28 8h44l28-8-10 24H20z","#2b3f8c"),"#27304f","#9fc0ff"),
+ P("M60 2l16 24 16-4-14 24 16 14-18 10 18 20-18 8 14 22-18 8 6 30H44l6-30-18-8 14-22-18-8 18-20-18-10 16-14-14-24 16 4z","#9b6bff")+hilt(P("M16 142q44 40 88 0l-6 28q-38 24-76 0z","#3d1f6e"),"#24143f","#e0c8ff"),
+ P("M60 0C96 46 66 58 92 96C104 116 90 140 78 158H42C20 134 20 108 36 90C40 110 52 108 46 86C36 52 62 40 60 0z","#ff5a2e")+P("M60 46c18 34-4 46 12 70 8 16 0 32-6 42H54c-14-22-4-34 2-44-8-24 12-38 4-68z","#ffd23f")+hilt(P("M14 140l24 16h44l24-16-8 32-38 8-38-8z","#8a1f16"),"#4a100b","#ffd23f"),
+ P("M60 0l18 34-8 16 16 30-12 16 10 62H36l10-62-12-16 16-30-8-16z","#b9f4ff",'stroke="#fff" stroke-width="3"')+P("M60 0v158M42 34l18 30 18-30M34 96l26 26 26-26","none",'stroke="#4fc8e8" stroke-width="3"')+hilt(P("M60 142l46 8-30 10 12 18-28-10-28 10 12-18-30-10z","#e8fbff"),"#6aa9c4","#fff"),
+ P("M60 0l18 30v128H42V30z","#ffe36e",'stroke="#fff" stroke-width="3"')+P("M56 34h8v112h-8z","#fff")+P("M44 160C20 160 4 138 0 96c16 18 22 14 26 12-6 16 6 22 14 22-2 14 8 20 20 20s22-6 20-20c8 0 20-6 14-22 4 2 10 6 26-12-4 42-20 64-44 64z","#ffb300")+hilt('<circle cx="60" cy="158" r="12" fill="#e5304f" stroke="#fff" stroke-width="3"/>',"#b37700","#e5304f")
+];
+const GLOW=["","","","","#7fd6a2","#55c4f0","#5b8cff","#9b6bff","#ff5a2e","#8beaff","#ffd21f"];
 function drawSword(){
-  const c=LOOK[zero?0:lv];
-  for(const id of ["blade","gem"])$("#"+id).setAttribute("fill",c);
-  $("#guard").setAttribute("fill",lv>=7?"#e8b923":"#59606e");
-  $("#sword").style.filter=lv>=3?`drop-shadow(0 0 ${lv*2}px ${c})`:"none";
-  $("#stars").innerHTML=[[10,40],[94,60],[14,110],[92,120],[24,18]].slice(0,Math.max(0,lv-5)).map(([x,y])=>`<text x="${x}" y="${y}">✦</text>`).join("");
+  const n=zero?0:lv,el=$("#sword");
+  el.innerHTML=SWORDS[n];
+  el.style.filter=GLOW[n]?`drop-shadow(0 0 ${n*2}px ${GLOW[n]})`:"none";
 }
 function render(){
   $("#lv").textContent="+"+(zero?0:lv);drawSword();
@@ -155,6 +179,15 @@ function hit(k){
   if(k==="all"){
     Object.keys(ITEMS).filter(x=>x!=="all").sort(()=>Math.random()-.5).slice(0,4).forEach(hit);
     return;
+  }
+  if(k==="goat"){
+    cover("goat","",3000);
+    const g=$("#runner");g.style.animation="none";void g.offsetWidth;g.style.animation="";
+    later("stab",()=>{
+      if(over||!lv)return;
+      lv=Math.max(0,lv-3);render();$("#msg").textContent="🐐 푹! 검이 3강 내려갔어요";
+      api("/"+me+"/lv","PUT",lv).catch(fail);
+    },1400);
   }
   if(k==="mash")mash=20;
   if(k==="tiny"){$("#go").style.scale=".18";later(k,()=>$("#go").style.scale="",10000)}
@@ -197,11 +230,17 @@ function hit(k){
     go.style.order=real;
   }
   if(k==="scare"){
-    cover("scare","👻",2500);navigator.vibrate?.([500,100,800]);
+    cover("scare","",2500);navigator.vibrate?.([500,100,800]);
     if(audio){
-      const o=audio.createOscillator(),g=audio.createGain();
-      o.type="sawtooth";o.frequency.value=700;g.gain.value=.35;
-      o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+1.2);
+      const t=audio.currentTime;
+      const tone=(type,from,to,vol)=>{
+        const o=audio.createOscillator(),g=audio.createGain();
+        o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+2.5);
+        g.gain.setValueAtTime(.01,t);g.gain.exponentialRampToValueAtTime(vol,t+.3);g.gain.exponentialRampToValueAtTime(.01,t+2.6);
+        o.connect(g).connect(audio.destination);o.start(t);o.stop(t+2.6);
+      };
+      tone("sawtooth",55,40,.3);tone("sawtooth",58,44,.3);
+      tone("sine",620,1250,.2);tone("sine",657,1180,.2);
     }
   }
   const m=$("main");
