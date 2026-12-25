@@ -47,13 +47,28 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 @keyframes charge{0%{translate:110vw 0}45%{translate:0 0}52%{translate:-12vw 0;rotate:-8deg}60%,100%{translate:0 0}}
 #funeral,#judge,#granny,#interview{flex-direction:column;background:#000e;color:#fff;font-size:1.3rem;padding:16px;box-sizing:border-box;text-align:center}
 #funeral img{height:45vh;filter:grayscale(1);border:10px solid #222;outline:3px solid #777}
-#judge span{font-size:6rem}
 #granny div,#interview div{display:flex;flex-direction:column;gap:8px}
 #twerk{top:auto;height:50vh;flex-direction:column;background:#000a;color:#fff}
-#twerk span{font-size:45vmin;animation:twerk .25s infinite alternate}
-@keyframes twerk{from{rotate:-18deg;translate:-20px 0}to{rotate:18deg;translate:20px -18px}}
 #docu{top:auto;bottom:0;background:#000e;color:#fff;font-size:1.2rem;padding:28px 16px;pointer-events:none}
 #sword{position:relative;z-index:1}
+#runner2{position:relative;z-index:1;display:inline-block;transition:translate .6s linear}
+#runner2.run img{height:170px;animation:bob .2s infinite alternate}
+#legs{display:none;width:130px;height:76px;overflow:visible;margin:-4px auto 0;fill:none;stroke:#e8b48c;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}
+#legs .shoe{stroke:#c0262c;stroke-width:14}
+#runner2.run #legs{display:block}
+#legs .l{transform-origin:45px 0}
+#legs .r{transform-origin:75px 0}
+#legs .l{animation:step .25s infinite alternate}
+#legs .r{animation:step .25s infinite alternate-reverse}
+@keyframes step{from{rotate:-35deg}to{rotate:35deg}}
+@keyframes bob{to{translate:0 -10px;rotate:6deg}}
+#twerk{height:65vh}
+#twerk .butt{animation:shakeit .16s infinite alternate;transform-origin:120px 100px}
+#twerk .head{animation:nod .64s infinite alternate}
+@keyframes shakeit{0%{transform:translate(-9px,0) rotate(-9deg) scale(1,1)}100%{transform:translate(9px,-20px) rotate(9deg) scale(1.08,.9)}}
+@keyframes nod{to{transform:translateY(8px)}}
+#judge .gavel{transform-origin:160px 170px;animation:bang .35s infinite alternate ease-in}
+@keyframes bang{from{rotate:-35deg}to{rotate:25deg}}
 </style>
 </head>
 <body>
@@ -69,7 +84,7 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 <section id="game" hidden>
 <p id="foe">친구를 기다리는 중…</p>
 <button id="invite">초대 링크 복사</button>
-<img id="sword" alt="내 검"><p id="title"></p>
+<div id="runner2"><img id="sword" alt="내 검"><svg id="legs" viewBox="0 0 120 70" aria-hidden="true"><g class="l"><path d="M45 0L30 34l8 26" /><path class="shoe" d="M38 60h-18"/></g><g class="r"><path d="M75 0l18 30-6 30"/><path class="shoe" d="M87 60h18"/></g></svg></div><p id="title"></p>
 <div id="lv">+0</div>
 <p id="rate"></p>
 <div id="arena"><button id="go">강화하기</button></div>
@@ -88,8 +103,20 @@ input{width:100%;box-sizing:border-box;margin:6px 0}
 <div id="dark" class="cover"></div>
 <div id="lol" class="cover"></div>
 <div id="funeral" class="cover"><b>🌼 🌼 🌼</b><img alt="영정"><p></p><b>🌼 🌼 🌼</b></div>
-<div id="twerk" class="cover"><span>🐐</span><b>들썩 들썩</b></div>
-<div id="judge" class="cover"><span>🥒🔨</span><b>유죄! -1강</b></div>
+<div id="twerk" class="cover"><b>씰룩 씰룩 ♪</b><svg viewBox="0 0 240 240" width="100%" height="85%">
+<g stroke="#8a7a66" stroke-width="4">
+<path d="M78 170l-22 62h22l20-52M162 170l22 62h-22l-20-52" fill="#d8cdbb"/>
+<g class="head"><path d="M176 64c0-34 14-52 36-52-16 12-20 26-18 44M208 70c12-22 20-28 30-26-14 6-16 18-18 32" fill="#8b6b45"/><ellipse cx="196" cy="84" rx="28" ry="32" fill="#e9e0d0"/><circle cx="187" cy="80" r="4" fill="#000"/><circle cx="208" cy="80" r="4" fill="#000"/><path d="M186 100q12 10 22-2" fill="none"/><path d="M190 114l6 26 8-26" fill="#e9e0d0"/></g>
+<g class="butt"><circle cx="86" cy="146" r="54" fill="#e9e0d0"/><circle cx="154" cy="146" r="54" fill="#e9e0d0"/><path d="M120 108v82" fill="none"/><path d="M120 112C96 96 100 62 120 46c20 16 24 50 0 66z" fill="#fff"/></g></g>
+<g fill="#4a3a2a"><path d="M52 232h30v8H52zM158 232h30v8h-30z"/></g></svg></div>
+<div id="judge" class="cover"><svg viewBox="0 0 240 260" width="90%" height="60%">
+<path d="M120 20c38 0 52 40 50 100s-14 100-50 100-48-40-50-100S82 20 120 20z" fill="#4f9a3a" stroke="#2c5e20" stroke-width="5"/>
+<g fill="#2c5e20"><circle cx="90" cy="150" r="4"/><circle cx="148" cy="170" r="4"/><circle cx="106" cy="196" r="4"/><circle cx="150" cy="130" r="3"/></g>
+<g fill="#eee" stroke="#bbb"><path d="M70 74C62 20 96 4 120 6s60 14 50 68c-6-30-20-40-50-40s-44 10-50 40z"/><circle cx="66" cy="84" r="15"/><circle cx="62" cy="110" r="15"/><circle cx="66" cy="136" r="15"/><circle cx="174" cy="84" r="15"/><circle cx="178" cy="110" r="15"/><circle cx="174" cy="136" r="15"/></g>
+<path d="M88 68l26 12M152 68l-26 12" stroke="#000" stroke-width="7"/><circle cx="102" cy="90" r="9"/><circle cx="138" cy="90" r="9"/><path d="M100 126q20-14 40 0" fill="none" stroke="#000" stroke-width="6"/>
+<path d="M82 160l38 30 38-30v62H82z" fill="#1b1b22"/><path d="M108 182h24l-4 30h-16z" fill="#fff"/>
+<g class="gavel"><path d="M160 170l36-30" stroke="#4f9a3a" stroke-width="14" stroke-linecap="round"/><path d="M194 142l22-38" stroke="#7a4a22" stroke-width="9"/><rect x="188" y="82" width="52" height="28" rx="6" fill="#9a5f2c" transform="rotate(30 214 96)"/></g>
+<rect x="30" y="222" width="180" height="36" fill="#6b3f1d"/></svg><b>땅! 땅! 유죄! -1강</b></div>
 <div id="granny" class="cover"><p></p><div></div></div>
 <div id="interview" class="cover"><p></p><div></div></div>
 <div id="docu" class="cover"></div>
@@ -132,7 +159,7 @@ async function start(){
   render();poll();
 }
 $("#make").onclick=()=>{db=$("#db").value;room=Math.random().toString(36).slice(2,8);start()};
-$("#join").onclick=()=>{me="p"+Math.random().toString(36).slice(2,8);const A=window.AudioContext||window.webkitAudioContext;if(A)audio=new A();start()};
+$("#join").onclick=()=>{me="p"+Math.random().toString(36).slice(2,8);const A=window.AudioContext||window.webkitAudioContext;if(A){audio=new A();loadClip("chicken");loadClip("scare")}if(window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(" "));start()};
 $("#invite").onclick=async()=>{
   const link=`${location.href.split("#")[0]}#${new URLSearchParams({db,room})}`;
   try{await navigator.clipboard.writeText(link);$("#msg").textContent="링크를 복사했어요. 친구에게 보내세요."}
@@ -180,17 +207,37 @@ function ask(){
     x.onclick=()=>v===sum?$("#quiz").style.display="none":ask();return x;
   }));
 }
+const clips={};
+async function loadClip(n){
+  try{const r=await fetch(n+".mp3");if(r.ok)clips[n]=await audio.decodeAudioData(await r.arrayBuffer())}catch(e){}
+}
+function playClip(n){
+  if(!audio||!clips[n])return false;
+  const x=audio.createBufferSource();x.buffer=clips[n];x.connect(audio.destination);x.start();return true;
+}
 function cluck(){
   $("#msg").textContent="🐔 꼬끼오오오!!!";
-  if(!audio)return;
-  const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
-  o.type="sawtooth";g.gain.value=.3;
-  [[0,500],[.12,900],[.22,700],[.35,1300],[.9,600]].forEach(([d,f])=>o.frequency.linearRampToValueAtTime(f,t+d));
-  o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.95);
+  if(!audio||playClip("chicken"))return;
+  const t=audio.currentTime;
+  [[0,.13,620,820],[.19,.13,700,950],[.38,.75,1150,720]].forEach(([at,len,from,to])=>{
+    const o=audio.createOscillator(),f=audio.createBiquadFilter(),g=audio.createGain(),v=audio.createOscillator(),d=audio.createGain();
+    o.type="sawtooth";o.frequency.setValueAtTime(from*.8,t+at);o.frequency.linearRampToValueAtTime(from*1.15,t+at+len*.25);o.frequency.linearRampToValueAtTime(to,t+at+len);
+    v.frequency.value=28;d.gain.value=35;v.connect(d).connect(o.frequency);
+    f.type="bandpass";f.frequency.value=1700;f.Q.value=2;
+    g.gain.setValueAtTime(.001,t+at);g.gain.exponentialRampToValueAtTime(.9,t+at+.03);g.gain.exponentialRampToValueAtTime(.001,t+at+len);
+    o.connect(f).connect(g).connect(audio.destination);
+    o.start(t+at);v.start(t+at);o.stop(t+at+len);v.stop(t+at+len);
+  });
+}
+function say(text,next){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="ko-KR";u.rate=.85;u.pitch=.6;u.onend=next||null;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
 function comeHome(){
   away=0;clearInterval(timers.run2);clearTimeout(timers.flee);
-  const e=$("#sword");e.style.translate="";e.onclick=null;render();
+  const e=$("#runner2");e.style.translate="";e.onclick=null;e.classList.remove("run");render();
 }
 function box(k,text,choices,ms){
   const el=$("#"+k);el.querySelector("p").textContent=text;
@@ -212,10 +259,11 @@ function hit(k){
   }
   if(k==="flee"){
     comeHome();away=3;render();
-    const e=$("#sword");
+    const e=$("#runner2");e.classList.add("run");
     $("#msg").textContent="🦵 검이 가출했어요! 3번 눌러 잡으세요";
-    const run=()=>e.style.translate=`${Math.random()*200-100}px ${Math.random()*160-80}px`;
-    run();timers.run2=setInterval(run,800);
+    let right=true;
+    const run=()=>{right=!right;e.style.translate=`${(right?1:-1)*(60+Math.random()*60)}px ${Math.random()*60-30}px`};
+    run();timers.run2=setInterval(run,650);
     e.onclick=()=>{if(--away<=0){comeHome();$("#msg").textContent="검을 잡아 왔어요"}else run()};
     later(k,comeHome,15000);
   }
@@ -236,8 +284,14 @@ function hit(k){
   }
   if(k==="docu"){
     const lines=["여기, 검 하나에 인생을 건 인간이 있다.",`오늘도 그는 +${lv}에서 벗어나지 못한다.`,"손가락은 떨리고, 확률은 냉정하다.","그러나 그는 모른다. 누가 지켜보고 있는지."];
-    let n=0;cover("docu",lines[0],12000);
-    clearInterval(timers.lines);timers.lines=setInterval(()=>{if(++n<lines.length)$("#docu").textContent=lines[n];else clearInterval(timers.lines)},3000);
+    let n=0;
+    const next=()=>{
+      if(n>=lines.length){$("#docu").style.display="none";return}
+      const line=lines[n++];cover("docu",line,9000);
+      let moved=false;const go=()=>{if(!moved){moved=true;clearTimeout(timers.lines);next()}};
+      timers.lines=setTimeout(go,6000);say(line,()=>setTimeout(go,400));
+    };
+    clearTimeout(timers.lines);next();
   }
   if(k==="all"){
     Object.keys(ITEMS).filter(x=>x!=="all").sort(()=>Math.random()-.5).slice(0,4).forEach(hit);
@@ -294,7 +348,7 @@ function hit(k){
   }
   if(k==="scare"){
     cover("scare","",2500);navigator.vibrate?.([500,100,800]);
-    if(audio){
+    if(audio&&!playClip("scare")){
       const t=audio.currentTime;
       const tone=(type,from,to,vol)=>{
         const o=audio.createOscillator(),g=audio.createGain();
